@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Multi-Agent Research</title>
+
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 760px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        input,
+        button {
+            font-size: 1rem;
+            padding: .6rem;
+            margin: .25rem 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        #status {
+            margin: 1rem 0;
+            color: #555;
+        }
+
+        #report {
+            white-space: pre-wrap;
+            background: #f6f6f6;
+            padding: 1rem;
+            border-radius: 6px;
+            display: none;
+        }
+
+        /* Research progress styling */
+
+        #steps {
+            display: grid;
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        #steps div {
+            padding: 14px;
+            border-radius: 8px;
+            background: #f3f3f3;
+            border-left: 4px solid #aaa;
+        }
+
+        #steps div.active {
+            background: #eaf2ff;
+            border-color: #2878e8;
+        }
+
+        #steps div.completed {
+            background: #e9f8ee;
+            border-color: #229954;
+        }
+
+        #details {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f7f7f7;
+            border-radius: 8px;
+            white-space: pre-wrap;
+        }
+    </style>
+
+</head>
+
+<body>
+    <h1>Multi-Agent Research</h1>
+
+    <input id="topic" type="text" placeholder="Enter a research topic" maxlength="200">
+    <button id="go">Run research</button>
+    <div id="progress" style="display:none">
+        <h3>Research Progress</h3>
+
+        <div id="steps">
+            <div data-step="planner">1. Planner — Pending</div>
+            <div data-step="researcher">2. Researcher — Pending</div>
+            <div data-step="writer">3. Writer — Pending</div>
+            <div data-step="critic">4. Critic — Pending</div>
+            <div data-step="publisher">5. Publisher — Pending</div>
+        </div>
+
+        <div id="details"></div>
+    </div>
+    <div id="status"></div>
+
+    <button id="pdf" style="display:none">Download PDF</button>
+    <div id="report"></div>
+
+    <script>
+
+        const $ = (id) => document.getElementById(id);
+
+        let pdfName = null;
+
+        function updateStage(data) {
+            const step = document.querySelector(
+                `[data-step="${data.node}"]`
+            );
+
+            if (!step) return;
+
+            if (data.status === "running") {
+                step.className = "active";
+                step.textContent = `${data.node.toUpperCase()} — Running`;
+                $("status").textContent = data.message || "Working...";
+            }
+
+            if (data.status === "completed") {
+                step.className = "completed";
+                step.textContent = `${data.node.toUpperCase()} — Completed`;
+            }
+
+            if (data.node === "planner" && data.sub_questions) {
+                $("details").textContent =
+                    "Research questions:\n\n" +
+                    data.sub_questions.map(
+                        (q, i) => `${i + 1}. ${q}`
+                    ).join("\n");
+            }
+
+            if (data.node === "critic") {
+                if (data.approved) {
+                    $("details").textContent +=
+                        "\n\nCritic: Report approved.";
+                } else {
+                    $("details").textContent +=
+                        "\n\nCritic feedback:\n" + data.feedback;
+                }
+            }
+
+            if (data.node === "writer" &&
+                data.revision_count > 0) {
+                $("details").textContent +=
+                    `\n\nRevision ${data.revision_count} completed.`;
+            }
+        }
+
+        $("go").onclick = async () => {
+            const topic = $("topic").value.trim();
+
+            if (topic.length < 3) {
+                $("status").textContent = "Enter a topic first.";
+                return;
+            }
+
+            $("go").disabled = true;
+            $("pdf").style.display = "none";
+            $("report").style.display = "none";
+            $("progress").style.display = "block";
+            $("details").textContent = "";
+
+            document.querySelectorAll("[data-step]").forEach(step => {
+                step.className = "";
+                step.textContent = step.textContent.replace(
+                    /—.*/, "— Pending"
+                );
+            });
+
+            $("status").textContent = "Starting research...";
+
+            try {
+                const res = await fetch("/api/research/stream", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ topic })
+                });
+
+                if (!res.ok) {
+                    const error = await res.json();
+                    throw new Error(error.detail || "Request failed");
+                }
+
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+
+                let buffer = "";
+
+                while (true) {
+                    const { value, done } = await reader.read();
+
+                    if (done) break;
+
+                    buffer += decoder.decode(value, { stream: true });
+
+                    const events = buffer.split("\n\n");
+                    buffer = events.pop();
+
+                    for (const event of events) {
+                        const line = event
+                            .split("\n")
+                            .find(line => line.startsWith("data: "));
+
+                        if (!line) continue;
+
+                        const data = JSON.parse(line.slice(6));
+
+                        if (data.type === "stage") {
+                            updateStage(data);
+                        }
+
+                        if (data.type === "complete") {
+                            $("report").textContent = data.report;
+                            $("report").style.display = "block";
+
+                            $("status").textContent =
+                                `Research completed. Revisions: ${data.revisions}`;
+
+                            pdfName = data.pdf;
+
+                            if (pdfName) {
+                                $("pdf").style.display = "block";
+                            }
+                        }
+
+                        if (data.type === "error") {
+                            throw new Error(data.message);
+                        }
+                    }
+                }
+
+            } catch (e) {
+                $("status").textContent = "Error: " + e.message;
+            } finally {
+                $("go").disabled = false;
+            }
+        };
+
+    </script>
+</body>
+
+</html>
