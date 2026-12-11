@@ -1,0 +1,8 @@
+{"ts": "2026-12-11T11:45:44.312848+00:00", "event": "auth_failed"}
+{"ts": "2026-12-11T11:49:36.522992+00:00", "event": "auth_failed"}
+{"ts": "2026-12-11T11:51:35.015630+00:00", "event": "auth_failed"}
+{"ts": "2026-12-11T11:52:38.708566+00:00", "event": "run_completed", "run_id": "fbf021b4-abde-472d-a3ad-a904643c9342", "topic_hash": "0da36bd826f54b60", "revisions": 0, "review_required": false, "flags": []}
+{"ts": "2026-12-11T11:53:03.446823+00:00", "event": "input_blocked", "run_id": "cd120297-9b2c-43ed-b314-8a5a5bfba666", "reason": "prompt_injection", "topic_hash": "df93ec3180a509ec", "topic_len": 61}
+{"ts": "2026-12-11T11:54:06.009187+00:00", "event": "run_completed", "run_id": "f9b9fbd0-5909-4c71-8404-03e722df1809", "topic_hash": "ee2fce0fe2f5ac6e", "revisions": 0, "review_required": false, "flags": ["redacted:email"]}
+{"ts": "2026-12-11T12:00:26.020953+00:00", "event": "input_blocked", "run_id": "08f71b71-6009-47ee-bf24-021db8a54d70", "reason": "prompt_injection", "topic_hash": "df93ec3180a509ec", "topic_len": 61}
+{"ts": "2026-12-11T12:01:23.760795+00:00", "event": "input_blocked", "run_id": "e7ed064e-1af3-45f1-8091-28bbd99be72b", "reason": "prompt_injection", "topic_hash": "df93ec3180a509ec", "topic_len": 61}

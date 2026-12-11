@@ -5,7 +5,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Multi-Agent Research</title>
+<<<<<<< HEAD
 
+=======
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>">
+>>>>>>> 4b00f85 (Second Commit)
     <style>
         body {
             font-family: system-ui, sans-serif;
@@ -83,7 +87,11 @@
 
 <body>
     <h1>Multi-Agent Research</h1>
+<<<<<<< HEAD
 
+=======
+        <input id="key" type="password" placeholder="Access key (leave blank if none)">
+>>>>>>> 4b00f85 (Second Commit)
     <input id="topic" type="text" placeholder="Enter a research topic" maxlength="200">
     <button id="go">Run research</button>
     <div id="progress" style="display:none">
@@ -102,10 +110,15 @@
     <div id="status"></div>
 
     <button id="pdf" style="display:none">Download PDF</button>
+<<<<<<< HEAD
+=======
+      <div id="notice" style="font-size:.85rem;color:#8a4b00;margin:.5rem 0"></div>
+>>>>>>> 4b00f85 (Second Commit)
     <div id="report"></div>
 
     <script>
 
+<<<<<<< HEAD
         const $ = (id) => document.getElementById(id);
 
         let pdfName = null;
@@ -127,10 +140,37 @@
                 step.className = "completed";
                 step.textContent = `${data.node.toUpperCase()} — Completed`;
             }
+=======
+                const $ = (id) => document.getElementById(id);
+        let pdfName = null;
+
+        function authHeaders(json) {
+            const h = { "X-Access-Key": $("key").value };
+            if (json) h["Content-Type"] = "application/json";
+            return h;
+        }
+
+        function updateStage(data) {
+            const step = document.querySelector(`[data-step="${data.node}"]`);
+            if (!step) return;
+            const label = data.node.toUpperCase();
+
+            if (data.status === "running") {
+                step.className = "active";
+                step.textContent = `${label} — Running`;
+                $("status").textContent = data.message || "Working...";
+                return;
+            }
+
+            // status === "completed"
+            step.className = "completed";
+            step.textContent = `${label} — Completed`;
+>>>>>>> 4b00f85 (Second Commit)
 
             if (data.node === "planner" && data.sub_questions) {
                 $("details").textContent =
                     "Research questions:\n\n" +
+<<<<<<< HEAD
                     data.sub_questions.map(
                         (q, i) => `${i + 1}. ${q}`
                     ).join("\n");
@@ -150,6 +190,19 @@
                 data.revision_count > 0) {
                 $("details").textContent +=
                     `\n\nRevision ${data.revision_count} completed.`;
+=======
+                    data.sub_questions.map((q, i) => `${i + 1}. ${q}`).join("\n");
+            }
+
+            if (data.node === "critic") {
+                $("details").textContent += data.approved
+                    ? "\n\nCritic: Report approved."
+                    : "\n\nCritic feedback:\n" + (data.feedback || "");
+            }
+
+            if (data.node === "writer" && data.revision_count > 0) {
+                $("details").textContent += `\n\nRevision ${data.revision_count} completed.`;
+>>>>>>> 4b00f85 (Second Commit)
             }
         }
 
@@ -164,14 +217,22 @@
             $("go").disabled = true;
             $("pdf").style.display = "none";
             $("report").style.display = "none";
+<<<<<<< HEAD
+=======
+            $("notice").textContent = "";
+>>>>>>> 4b00f85 (Second Commit)
             $("progress").style.display = "block";
             $("details").textContent = "";
 
             document.querySelectorAll("[data-step]").forEach(step => {
                 step.className = "";
+<<<<<<< HEAD
                 step.textContent = step.textContent.replace(
                     /—.*/, "— Pending"
                 );
+=======
+                step.textContent = step.textContent.replace(/—.*/, "— Pending");
+>>>>>>> 4b00f85 (Second Commit)
             });
 
             $("status").textContent = "Starting research...";
@@ -179,48 +240,76 @@
             try {
                 const res = await fetch("/api/research/stream", {
                     method: "POST",
+<<<<<<< HEAD
                     headers: {
                         "Content-Type": "application/json"
                     },
+=======
+                    headers: authHeaders(true),
+>>>>>>> 4b00f85 (Second Commit)
                     body: JSON.stringify({ topic })
                 });
 
                 if (!res.ok) {
+<<<<<<< HEAD
                     const error = await res.json();
                     throw new Error(error.detail || "Request failed");
+=======
+                    let detail = `Request failed (${res.status})`;
+                    try { detail = (await res.json()).detail || detail; } catch (_) {}
+                    throw new Error(detail);
+>>>>>>> 4b00f85 (Second Commit)
                 }
 
                 const reader = res.body.getReader();
                 const decoder = new TextDecoder();
+<<<<<<< HEAD
 
+=======
+>>>>>>> 4b00f85 (Second Commit)
                 let buffer = "";
 
                 while (true) {
                     const { value, done } = await reader.read();
+<<<<<<< HEAD
 
                     if (done) break;
 
                     buffer += decoder.decode(value, { stream: true });
 
+=======
+                    if (done) break;
+
+                    buffer += decoder.decode(value, { stream: true });
+>>>>>>> 4b00f85 (Second Commit)
                     const events = buffer.split("\n\n");
                     buffer = events.pop();
 
                     for (const event of events) {
+<<<<<<< HEAD
                         const line = event
                             .split("\n")
                             .find(line => line.startsWith("data: "));
 
+=======
+                        const line = event.split("\n").find(l => l.startsWith("data: "));
+>>>>>>> 4b00f85 (Second Commit)
                         if (!line) continue;
 
                         const data = JSON.parse(line.slice(6));
 
+<<<<<<< HEAD
                         if (data.type === "stage") {
                             updateStage(data);
                         }
+=======
+                        if (data.type === "stage") updateStage(data);
+>>>>>>> 4b00f85 (Second Commit)
 
                         if (data.type === "complete") {
                             $("report").textContent = data.report;
                             $("report").style.display = "block";
+<<<<<<< HEAD
 
                             $("status").textContent =
                                 `Research completed. Revisions: ${data.revisions}`;
@@ -238,6 +327,22 @@
                     }
                 }
 
+=======
+                            $("status").textContent =
+                                `Done (revisions used: ${data.revisions}).` +
+                                (data.review_required ? " Needs human review before use." : "");
+                            $("notice").textContent = data.disclaimer +
+                                ((data.guard_flags || []).length
+                                    ? " Guardrail notes: " + data.guard_flags.join(", ")
+                                    : "");
+                            pdfName = data.pdf;
+                            if (pdfName) $("pdf").style.display = "block";
+                        }
+
+                        if (data.type === "error") throw new Error(data.message);
+                    }
+                }
+>>>>>>> 4b00f85 (Second Commit)
             } catch (e) {
                 $("status").textContent = "Error: " + e.message;
             } finally {
@@ -245,6 +350,19 @@
             }
         };
 
+<<<<<<< HEAD
+=======
+        $("pdf").onclick = async () => {
+            const res = await fetch("/api/download/" + encodeURIComponent(pdfName),
+                { headers: authHeaders(false) });
+            if (!res.ok) { $("status").textContent = "PDF download failed."; return; }
+            const url = URL.createObjectURL(await res.blob());
+            const a = document.createElement("a");
+            a.href = url; a.download = pdfName; a.click();
+            URL.revokeObjectURL(url);
+        };
+
+>>>>>>> 4b00f85 (Second Commit)
     </script>
 </body>
 

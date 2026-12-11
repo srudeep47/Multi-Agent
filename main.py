@@ -1,9 +1,22 @@
 import sys
 import settings  # keep first: loads .env before LangChain/LangSmith import
 from graph import build_graph
+<<<<<<< HEAD
 
 
 def main():
+=======
+from guardrails import GuardrailViolation, validate_topic
+
+
+def main():
+    try:
+        topic, flags = validate_topic(topic)
+    except GuardrailViolation as e:
+        print(f"Blocked: {e.message}")
+        return
+    result = app.invoke({"topic": topic, "guard_flags": flags}, config={...})  # keep your config
+>>>>>>> 4b00f85 (Second Commit)
     topic = " ".join(sys.argv[1:]) or input("Research topic: ")
     app = build_graph()
 

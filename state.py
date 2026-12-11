@@ -10,4 +10,10 @@ class ResearchState(TypedDict, total=False):
     approved: bool
     revision_count: int
     output_path: str
+<<<<<<< HEAD
     pdf_path: str
+=======
+    pdf_path: str
+    guard_flags: List[str]
+    review_required: bool
+>>>>>>> 4b00f85 (Second Commit)
